@@ -1,7 +1,20 @@
+# Generated files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Build output
+coverage/
+dist/
+build/
+
+# Dependencies
+node_modules/
 # Logs
 logs/
 *.log
 npm-debug.log
+pnpm-debug.log
 yarn-debug.log
 yarn-error.log
 
@@ -14,11 +27,12 @@ pids
 # Dependency directories
 node_modules/
 jspm_packages/
-package-lock.json
 
 # Optional npm cache directory
 .npm
-.husky
+
+# Husky internals (the hooks themselves are committed)
+.husky/_
 
 # Output directory
 dist
@@ -28,9 +42,6 @@ build
 coverage
 
 # IDE
-# Test config
-vitest.config.js
-jest.config.js
 .vscode/
 .idea/
 *.swp

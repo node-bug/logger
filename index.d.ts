@@ -1,12 +1,14 @@
 import { Logger } from 'winston'
 
 declare const log: Logger
-declare function createLogger(options?: {
+interface LoggerOptions {
   level?: string
   logDir?: string
   console?: boolean
   errorFilename?: string
   combinedFilename?: string
-}): Logger
+}
+
+declare function createLogger(options?: LoggerOptions): Logger
 
 export { createLogger, log }

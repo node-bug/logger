@@ -1,30 +1,33 @@
-# Contributing to @nodebug/config
+# Contributing to @nodebug/logger
 
 Thank you for your interest in contributing! This document provides guidelines and instructions for contributing to the project.
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/your-username/config.git`
+2. Clone your fork: `git clone https://github.com/your-username/logger.git`
 3. Create a feature branch: `git checkout -b feature/your-feature-name`
-4. Install dependencies: `npm install --save-dev`
+4. Install dependencies: `pnpm install`
 
 ## Development Workflow
 
 ### Running Tests
 
 ```bash
-npm test
+pnpm test
 ```
 
 ### Code Linting
 
 ```bash
 # Check for linting issues
-npm run lint
+pnpm run lint
 
-# Automatically fix linting issues
-npm run lint:fix
+# Check formatting
+pnpm run format:check
+
+# Automatically fix formatting
+pnpm run format
 ```
 
 ### Pre-commit Hooks
@@ -41,8 +44,8 @@ This project uses Husky for git hooks. Pre-commit hooks will automatically run l
 ## Making Changes
 
 1. Make your changes in a feature branch
-2. Ensure tests pass: `npm test`
-3. Ensure linting passes: `npm run lint`
+2. Ensure tests pass: `pnpm test`
+3. Ensure linting passes: `pnpm run lint`
 4. Commit with clear, descriptive messages
 5. Push to your fork
 6. Open a Pull Request
@@ -60,7 +63,7 @@ This project uses Husky for git hooks. Pre-commit hooks will automatically run l
 - All new features must include tests
 - Tests should cover both happy paths and error cases
 - Code coverage should not decrease
-- Run `npm test` to verify all tests pass
+- Run `pnpm test` to verify all tests pass
 
 ## Reporting Issues
 
