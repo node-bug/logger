@@ -1,51 +1,67 @@
+import { mkdirSync } from 'fs'
+import { join } from 'path'
 import { createLogger, format, transports } from 'winston'
 
 const { colorize, combine, timestamp, printf } = format
 
-const log = createLogger({
-  level: 'debug',
-  format: combine(format.splat(), format.simple()),
-  transports: [
-    //
-    // - Write to all logs with level `info` and below to `combined.log`
-    // - Write all logs error (and below) to `error.log`.
-    //
-    new transports.File({
-      filename: `${process.cwd()}/logs/error.log`,
-      level: 'error',
-      format: format.combine(
-        format.timestamp({
-          format: 'YYYY-MM-DD', // Optional for choosing your own timestamp format.
-        }),
-        format.json(),
-      ),
-    }),
-    new transports.File({
-      filename: `${process.cwd()}/logs/combined.log`,
-      level: 'debug',
-      format: format.combine(
-        format.timestamp({
-          format: 'YYYY-MM-DD', // Optional for choosing your own timestamp format.
-        }),
-        format.json(),
-      ),
-    }),
-  ],
-})
+// Winston npm levels ordered from most to least severe.
+const LEVELS = ['error', 'warn', 'info', 'http', 'verbose', 'debug', 'silly']
 
 // Define your custom format with printf.
-const myFormat = printf(
+const consoleFormat = printf(
   (info) => `${info.timestamp} ${info.level}: ${info.message}`,
 )
-//
-// If we're not in production then log to the `console`
-//
-if (process.env.NODE_ENV !== 'production') {
-  log.add(
-    new transports.Console({
-      format: combine(timestamp(), colorize(), myFormat),
-    }),
-  )
+
+function buildLogger({
+  level = 'debug',
+  logDir = join(process.cwd(), 'logs'),
+  console: enableConsole = process.env.NODE_ENV !== 'production',
+  errorFilename = 'error.log',
+  combinedFilename = 'combined.log',
+} = {}) {
+  mkdirSync(logDir, { recursive: true })
+
+  // Winston raises the effective logger level to the lowest transport level,
+  // so a transport more verbose than the requested level would silently
+  // override it. Clamp transport levels to the requested level.
+  const requested = LEVELS.indexOf(level)
+  const clamp = (transportLevel) => {
+    const t = LEVELS.indexOf(transportLevel)
+    return t > requested ? level : transportLevel
+  }
+
+  const logger = createLogger({
+    level,
+    format: combine(format.splat(), format.simple()),
+    transports: [
+      //
+      // - Write all logs with level `error` and below to `error.log`.
+      // - Write all logs with level `debug` and below to `combined.log`.
+      //
+      new transports.File({
+        filename: join(logDir, errorFilename),
+        level: clamp('error'),
+        format: combine(timestamp({ format: 'YYYY-MM-DD' }), format.json()),
+      }),
+      new transports.File({
+        filename: join(logDir, combinedFilename),
+        level: clamp('debug'),
+        format: combine(timestamp({ format: 'YYYY-MM-DD' }), format.json()),
+      }),
+    ],
+  })
+
+  if (enableConsole) {
+    logger.add(
+      new transports.Console({
+        format: combine(timestamp(), colorize(), consoleFormat),
+      }),
+    )
+  }
+
+  return logger
 }
 
-export { log, createLogger }
+const log = buildLogger()
+
+export { buildLogger as createLogger, log }

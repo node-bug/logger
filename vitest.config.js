@@ -1,14 +1,13 @@
-/// <reference types="vitest/config" />
-export default {
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.js'],
-    testTimeout: 10000,
-    globals: true,
     coverage: {
-      include: ['index.js', 'tests/**/*.js'],
-      reportsDirectory: 'coverage',
-      reporter: ['text', 'lcov'],
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      exclude: ['node_modules/', 'coverage/', 'dist/'],
     },
   },
-}
+})
